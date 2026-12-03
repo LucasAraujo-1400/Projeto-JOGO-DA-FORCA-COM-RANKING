@@ -2,6 +2,7 @@
 
 Aluno: Lucas Araújo Diniz
 Matrícula: 20260070757
+Disciplina: Algoritmo e Lógica de Programação
 Projeto sorteado: Jogo da Forca com Ranking
 
 O sistema é basicamente o jogo da forca com diferentes níveis de dificuldade, com pontuação e ranking.
