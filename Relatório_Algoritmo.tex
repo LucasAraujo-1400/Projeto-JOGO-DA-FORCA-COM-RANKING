@@ -1,0 +1,496 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Algoritmos e Programação}
+\fancyhead[R]{Jogo da Forca com Ranking}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\lstset{language=Python,basicstyle=\ttfamily\small,breaklines=true,
+ numbers=left,numberstyle=\tiny,frame=single,showstringspaces=false,
+ columns=fullflexible,keepspaces=true,commentstyle=\color{gray},
+ literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+ {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1
+ {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1
+ {Á}{{\'A}}1 {Ã}{{\~A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+ {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ç}{{\c C}}1}
+
+% ---- PREENCHER ----
+\newcommand{\instituicao}{NOME DA INSTITUIÇÃO}
+\newcommand{\cidade}{CIDADE}
+\newcommand{\dataentrega}{DATA DE ENTREGA}
+\newcommand{\aluno}{LUCAS ARAUJO DINIZ}
+\newcommand{\matricula}{20260070720}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large\instituicao\par}
+\vspace{1cm}
+{\large\aluno\par}
+{Matrícula: \matricula\par}
+\vfill
+{\LARGE\textbf{Jogo da Forca com Ranking}\par}
+\vspace{0.5cm}
+{\Large Relatório técnico\par}
+\vfill
+{Disciplina: Algoritmos e Programação\par}
+\vspace{0.5cm}
+{\cidade\par}
+{\dataentrega\par}
+\end{titlepage}
+
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+Este relatório descreve o desenvolvimento de um Jogo da Forca com Ranking em linguagem Python, executado no terminal. O programa possui três níveis de dificuldade, validação das entradas do usuário, cadastro e remoção de palavras e um ranking de jogadores. O sistema foi dividido em três módulos além do arquivo principal: \texttt{palavras.py}, \texttt{ranking.py} e \texttt{jogo.py}, mais o \texttt{main.py}. Foram utilizadas listas para as palavras e as letras tentadas, uma matriz para o ranking e diversas operações com strings. São apresentados a modelagem dos dados, as funções e procedimentos desenvolvidos, os testes e as dificuldades encontradas.
+
+\noindent\textbf{Palavras-chave:} Python; listas; matrizes; strings; funções; modularização; jogo da forca.
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introdução}
+
+\subsection{Contextualização}
+O jogo da forca é um jogo de palavras em que o jogador tenta descobrir uma palavra sorteada informando uma letra por vez. A cada letra que não pertence à palavra, uma parte do boneco é desenhada, e o jogador perde ao completar o número máximo de erros. Por envolver repetição, condições, listas e manipulação de texto, o jogo é adequado para praticar os conceitos estudados na disciplina de Algoritmos e Programação.
+
+\subsection{Objetivo geral}
+Desenvolver, em Python, um programa completo de Jogo da Forca com Ranking, organizado em módulos e com menu interativo, aplicando os conteúdos estudados na disciplina.
+
+\subsection{Objetivos específicos}
+\begin{itemize}
+  \item Manipular listas (inserir, remover, buscar e ordenar) no banco de palavras, nas letras tentadas e no ranking.
+  \item Utilizar uma matriz para armazenar e exibir o ranking, com percurso por laço duplo.
+  \item Aplicar operações com strings na leitura, validação e exibição de dados.
+  \item Criar funções com retorno e procedimentos, com parâmetros bem definidos.
+  \item Organizar o programa em módulos e controlar a execução por um menu no \texttt{main.py}.
+  \item Validar as entradas para impedir valores inválidos.
+\end{itemize}
+
+\section{Metodologia}
+
+O programa foi escrito em Python 3, sem bibliotecas externas. Apenas o módulo \texttt{random}, da biblioteca padrão, foi utilizado, para sortear a palavra de cada partida.
+
+O desenvolvimento seguiu as etapas abaixo:
+\begin{enumerate}
+  \item Planejamento das estruturas de dados (listas e matriz) e das regras do jogo.
+  \item Escrita do algoritmo em pseudocódigo: menu principal e fluxo de uma partida.
+  \item Definição das funções e procedimentos, cada um com uma única responsabilidade.
+  \item Implementação inicial em um único arquivo, em uma célula do Google Colab.
+  \item Inclusão dos níveis de dificuldade.
+  \item Divisão do código em módulos.
+  \item Testes de uso e correção dos erros encontrados.
+\end{enumerate}
+
+\noindent\textbf{Ferramentas utilizadas:} Google Colab para o desenvolvimento e a execução inicial; Python 3 como linguagem; Git e GitHub para versionamento e entrega; \LaTeX{} para a elaboração deste relatório.
+
+\section{Modelagem dos dados}
+
+\subsection{Listas}
+O programa utiliza três listas principais:
+
+\begin{itemize}
+  \item \texttt{palavras}: lista de strings com o banco de palavras. Permite inserir (\texttt{append}), remover (\texttt{remove}), buscar (operador \texttt{in}) e filtrar por nível.
+  \item \texttt{tentadas}: lista, criada a cada partida, com as letras já digitadas. Evita punir letras repetidas e controla quais letras aparecem reveladas na palavra.
+  \item \texttt{filtradas}: lista temporária, criada em \texttt{filtrar\_palavras}, com as palavras que pertencem ao nível escolhido.
+\end{itemize}
+
+\begin{lstlisting}
+palavras = ["gato", "casa", "bola", "livro", "ladrao", "canguru",
+            "cachorro", "janela", "teclado", "computador",
+            "programar", "biblioteca", "algoritmo"]
+tentadas = []      # criada vazia a cada partida
+\end{lstlisting}
+
+\subsection{Matriz}
+O ranking é uma matriz (lista de listas). Cada linha representa um jogador e possui duas colunas: o nome e a pontuação acumulada.
+
+\begin{lstlisting}
+ranking = [["Lucas", 50],
+           ["Beto", 40],
+           ["Leandro", 30]]
+\end{lstlisting}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{Coluna 0} & \textbf{Coluna 1} \\
+\midrule
+\textbf{Linha 0} & Lucas & 50 \\
+\textbf{Linha 1} & Beto & 40 \\
+\textbf{Linha 2} & Leandro & 30 \\
+\bottomrule
+\end{tabular}
+\caption{Estrutura da matriz \texttt{ranking}.}
+\end{table}
+
+O acesso a uma célula é feito por dois índices. Por exemplo, \texttt{ranking[0][1]} é a pontuação da primeira linha. A matriz é criada com valores iniciais, percorrida com dois laços \texttt{for} em \texttt{mostrar\_ranking}, ordenada em \texttt{ordenar\_ranking} e atualizada em \texttt{atualizar\_ranking}.
+
+\subsection{Strings}
+As strings são usadas em todas as entradas e saídas do programa. As operações utilizadas estão resumidas a seguir.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{4cm}p{8.5cm}}
+\toprule
+\textbf{Operação} & \textbf{Uso no programa} \\
+\midrule
+\texttt{strip()} & Remove espaços antes e depois do texto digitado. \\
+\texttt{lower()} & Converte a entrada para minúsculas, para comparar sem diferenciar maiúsculas. \\
+\texttt{isalpha()} & Valida se o nome, a letra ou a palavra nova contém apenas letras. \\
+\texttt{len()} & Valida o tamanho da letra e do nome e filtra as palavras por nível. \\
+Operador \texttt{in} / \texttt{not in} & Busca: verifica se a letra está na palavra e se a palavra já existe. \\
+Percurso com \texttt{for} & Percorre a palavra letra por letra em \texttt{mostrar\_palavra}. \\
+Concatenação com \texttt{+} & Monta a palavra oculta, por exemplo, \texttt{"\_ a \_ o"}. \\
+Exibição com \texttt{print} & Exibe mensagens, desenho da forca e ranking. \\
+\bottomrule
+\end{tabular}
+\caption{Operações com strings.}
+\end{table}
+
+\subsection{Regras de pontuação e níveis}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llc}
+\toprule
+\textbf{Nível} & \textbf{Palavras sorteadas} & \textbf{Multiplicador} \\
+\midrule
+1 -- Fácil & até 5 letras & $\times 1$ \\
+2 -- Médio & de 6 a 8 letras & $\times 2$ \\
+3 -- Difícil & 9 letras ou mais & $\times 3$ \\
+\bottomrule
+\end{tabular}
+\caption{Níveis de dificuldade.}
+\end{table}
+
+A pontuação base de uma vitória é $100 - (\text{erros} \times 10)$, multiplicada pelo fator do nível. Em caso de derrota, o jogador soma zero pontos. O limite é de seis erros por partida.
+
+\section{Desenvolvimento}
+
+\subsection{Estrutura dos módulos}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{3cm}p{9.5cm}}
+\toprule
+\textbf{Arquivo} & \textbf{Responsabilidade} \\
+\midrule
+\texttt{main.py} & Dados iniciais, menu, leitura da opção e laço principal do programa. \\
+\texttt{palavras.py} & Escolha do nível, filtro por tamanho, sorteio, adição e remoção de palavras. \\
+\texttt{jogo.py} & Leitura do nome, validação de letras, pontuação, desenho da forca e partida completa. \\
+\texttt{ranking.py} & Ordenação, atualização e exibição do ranking (matriz). \\
+\bottomrule
+\end{tabular}
+\caption{Módulos do projeto.}
+\end{table}
+
+\noindent O \texttt{main.py} importa funções dos demais módulos. O \texttt{jogo.py} importa de \texttt{palavras.py} e \texttt{ranking.py}. Os módulos \texttt{palavras.py} e \texttt{ranking.py} não importam outros módulos do projeto, o que evita dependência circular.
+
+\subsection{Inventário de funções e procedimentos}
+Neste relatório, \textit{procedimento} é uma função que executa uma ação (como imprimir ou alterar uma lista) e não devolve valor com \texttt{return}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{2.1cm}p{3.6cm}p{2cm}p{4.3cm}}
+\toprule
+\textbf{Módulo} & \textbf{Nome} & \textbf{Tipo} & \textbf{Parâmetros} \\
+\midrule
+\texttt{main.py} & \texttt{menu} & procedimento & nenhum \\
+\texttt{main.py} & \texttt{ler\_opcao} & retorno & nenhum \\
+\texttt{palavras.py} & \texttt{escolher\_nivel} & retorno & nenhum \\
+\texttt{palavras.py} & \texttt{filtrar\_palavras} & retorno & \texttt{palavras, nivel} \\
+\texttt{palavras.py} & \texttt{escolher\_palavra} & retorno & \texttt{lista} \\
+\texttt{palavras.py} & \texttt{adicionar\_palavra} & procedimento & \texttt{palavras} \\
+\texttt{palavras.py} & \texttt{remover\_palavra} & procedimento & \texttt{palavras} \\
+\texttt{jogo.py} & \texttt{ler\_nome} & retorno & nenhum \\
+\texttt{jogo.py} & \texttt{mostrar\_palavra} & retorno & \texttt{palavra, tentadas} \\
+\texttt{jogo.py} & \texttt{validar\_letra} & retorno & \texttt{letra, tentadas} \\
+\texttt{jogo.py} & \texttt{calcular\_pontos} & retorno & \texttt{erros, nivel} \\
+\texttt{jogo.py} & \texttt{desenhar\_forca} & procedimento & \texttt{erros} \\
+\texttt{jogo.py} & \texttt{jogar} & procedimento & \texttt{palavras, ranking} \\
+\texttt{ranking.py} & \texttt{ordenar\_ranking} & procedimento & \texttt{ranking} \\
+\texttt{ranking.py} & \texttt{atualizar\_ranking} & procedimento & \texttt{ranking, nome, pontos} \\
+\texttt{ranking.py} & \texttt{mostrar\_ranking} & procedimento & \texttt{ranking} \\
+\bottomrule
+\end{tabular}
+\caption{Funções e procedimentos do programa: 8 com retorno e 8 procedimentos.}
+\end{table}
+
+\subsection{Módulo \texttt{main.py}}
+O \texttt{main.py} guarda os dados iniciais, exibe o menu e chama as funções conforme a opção escolhida. A função \texttt{menu} apenas imprime as opções. A função \texttt{ler\_opcao} repete a leitura até receber uma opção válida e devolve o texto digitado.
+
+\begin{lstlisting}
+def ler_opcao():
+    while True:                      # repete ate a opcao ser valida
+        opcao = input("Escolha uma opção: ").strip()
+        if opcao in ["0", "1", "2", "3", "4"]:
+            return opcao             # devolve e encerra a funcao
+        print("Opção inválida! Digite de 0 a 4.")
+\end{lstlisting}
+
+O operador \texttt{in} verifica se o texto digitado está na lista criada no próprio teste, o que evita uma sequência longa de comparações com \texttt{or}. As opções são strings porque a função \texttt{input} sempre devolve texto. O programa principal repete o menu até que a opção \texttt{"0"} seja escolhida.
+
+\begin{lstlisting}
+opcao = ""
+while opcao != "0":
+    menu()
+    opcao = ler_opcao()
+    if opcao == "1":
+        jogar(palavras, ranking)
+    elif opcao == "2":
+        mostrar_ranking(ranking)
+    elif opcao == "3":
+        adicionar_palavra(palavras)
+    elif opcao == "4":
+        remover_palavra(palavras)
+print("Até logo!")
+\end{lstlisting}
+
+\subsection{Módulo \texttt{palavras.py}}
+Este módulo trata do banco de palavras.
+
+\paragraph{\texttt{escolher\_nivel()}.} Mostra os três níveis e repete a leitura até o usuário digitar \texttt{"1"}, \texttt{"2"} ou \texttt{"3"}. Retorna o nível como string.
+
+\paragraph{\texttt{filtrar\_palavras(palavras, nivel)}.} Percorre a lista recebida e guarda, em uma nova lista, apenas as palavras cujo tamanho pertence ao nível. Retorna a lista filtrada.
+
+\begin{lstlisting}
+def filtrar_palavras(palavras, nivel):
+    filtradas = []
+    for palavra in palavras:         # palavra = um item da lista
+        tamanho = len(palavra)       # quantidade de letras
+        if nivel == "1" and tamanho <= 5:
+            filtradas.append(palavra)
+        elif nivel == "2" and tamanho >= 6 and tamanho <= 8:
+            filtradas.append(palavra)
+        elif nivel == "3" and tamanho >= 9:
+            filtradas.append(palavra)
+    return filtradas
+\end{lstlisting}
+
+\paragraph{\texttt{escolher\_palavra(lista)}.} Sorteia uma posição entre $0$ e $\texttt{len(lista)} - 1$ e retorna a palavra dessa posição. O \texttt{- 1} é necessário porque o primeiro índice de uma lista é zero.
+
+\begin{lstlisting}
+def escolher_palavra(lista):
+    posicao = random.randint(0, len(lista) - 1)
+    return lista[posicao]
+\end{lstlisting}
+
+\paragraph{\texttt{adicionar\_palavra(palavras)}.} Lê uma palavra, converte para minúsculas e só a insere (\texttt{append}) se tiver ao menos três letras, contiver apenas letras e ainda não existir na lista.
+
+\paragraph{\texttt{remover\_palavra(palavras)}.} Mostra as palavras, lê a que deve sair e a remove (\texttt{remove}) apenas se ela existir e se restar ao menos uma palavra na lista.
+
+\subsection{Módulo \texttt{jogo.py}}
+Este módulo contém as regras de uma partida.
+
+\paragraph{\texttt{ler\_nome()}.} Pede o nome até receber um texto com pelo menos duas letras e somente caracteres alfabéticos (\texttt{isalpha}).
+
+\paragraph{\texttt{mostrar\_palavra(palavra, tentadas)}.} Monta o texto exibido ao jogador: as letras já tentadas aparecem e as demais são substituídas por um traço baixo.
+
+\begin{lstlisting}
+def mostrar_palavra(palavra, tentadas):
+    resultado = ""
+    for letra in palavra:            # letra = um caractere da string
+        if letra in tentadas:
+            resultado = resultado + letra + " "
+        else:
+            resultado = resultado + "_ "
+    return resultado
+\end{lstlisting}
+
+\paragraph{\texttt{validar\_letra(letra, tentadas)}.} Retorna \texttt{False} se a entrada não for exatamente uma letra ou se a letra já tiver sido tentada, imprimindo uma mensagem em cada caso. Retorna \texttt{True} quando a letra é aceita.
+
+\begin{lstlisting}
+def validar_letra(letra, tentadas):
+    if len(letra) != 1 or not letra.isalpha():
+        print("Digite apenas UMA letra.")
+        return False
+    if letra in tentadas:
+        print("Você já tentou essa letra.")
+        return False
+    return True
+\end{lstlisting}
+
+\paragraph{\texttt{calcular\_pontos(erros, nivel)}.} Calcula $100 - 10 \times \text{erros}$ e multiplica por 1, 2 ou 3 conforme o nível.
+
+\paragraph{\texttt{desenhar\_forca(erros)}.} Imprime a estrutura da forca e adiciona as partes do boneco de acordo com o número de erros (cabeça, tronco, braços e pernas).
+
+\paragraph{\texttt{jogar(palavras, ranking)}.} Controla uma partida completa: lê o nome e o nível, filtra e sorteia a palavra e repete as rodadas até a vitória ou a derrota. Ao final, atualiza o ranking. Se não houver palavras no nível escolhido, a função avisa o jogador e encerra com \texttt{return}.
+
+\begin{lstlisting}
+while erros < 6 and "_" in mostrar_palavra(palavra, tentadas):
+    desenhar_forca(erros)
+    print(mostrar_palavra(palavra, tentadas))
+    print("Letras tentadas:", tentadas)
+    letra = input("Digite uma letra: ").strip().lower()
+    if validar_letra(letra, tentadas):
+        tentadas.append(letra)
+        if letra not in palavra:
+            erros = erros + 1
+            print("Errou!")
+\end{lstlisting}
+
+O laço continua enquanto houver tentativas restantes (\texttt{erros < 6}) e ainda existir algum traço na palavra exibida, isto é, enquanto a palavra não foi descoberta. Letras inválidas não são acrescentadas à lista e não contam como erro. Depois do laço, a vitória é identificada pela ausência de traços.
+
+\begin{lstlisting}
+desenhar_forca(erros)
+if "_" not in mostrar_palavra(palavra, tentadas):
+    pontos = calcular_pontos(erros, nivel)
+    print("Parabéns! A palavra era", palavra, "- você ganhou", pontos, "pontos.")
+    atualizar_ranking(ranking, nome, pontos)
+else:
+    print("Você perdeu! A palavra era", palavra)
+    atualizar_ranking(ranking, nome, 0)
+\end{lstlisting}
+
+Na derrota, o jogador é registrado com zero pontos, de modo que um jogador novo que perde também passa a constar no ranking.
+
+\subsection{Módulo \texttt{ranking.py}}
+Este módulo trabalha com a matriz do ranking.
+
+\paragraph{\texttt{ordenar\_ranking(ranking)}.} Ordena as linhas da matriz da maior para a menor pontuação, pelo método da bolha. O laço externo controla as rodadas e o laço interno compara linhas vizinhas, trocando-as quando a de cima tem menos pontos. A troca usa uma variável auxiliar (\texttt{aux}).
+
+\begin{lstlisting}
+def ordenar_ranking(ranking):
+    for i in range(len(ranking)):
+        for j in range(len(ranking) - 1 - i):
+            if ranking[j][1] < ranking[j + 1][1]:
+                aux = ranking[j]                 # guarda a linha j
+                ranking[j] = ranking[j + 1]
+                ranking[j + 1] = aux
+\end{lstlisting}
+
+O \texttt{- 1} evita que o índice \texttt{j + 1} ultrapasse a última linha, e o \texttt{- i} dispensa comparações com os elementos que já estão na posição final. A função altera a própria lista recebida, por isso não precisa de \texttt{return}.
+
+\paragraph{\texttt{atualizar\_ranking(ranking, nome, pontos)}.} Procura o nome na matriz sem diferenciar maiúsculas de minúsculas. Se o jogador existe, soma os pontos na segunda coluna; se não existe, acrescenta uma nova linha. Em seguida, reordena a matriz.
+
+\paragraph{\texttt{mostrar\_ranking(ranking)}.} Percorre a matriz com laço duplo, linha por linha e coluna por coluna, imprimindo nome e pontos.
+
+\begin{lstlisting}
+def mostrar_ranking(ranking):
+    print("=== RANKING ===")
+    for i in range(len(ranking)):        # percorre as linhas
+        for j in range(2):               # percorre as colunas
+            print(ranking[i][j], end="   ")
+        print()                          # quebra de linha
+    print()
+\end{lstlisting}
+
+\subsection{Validações de entrada}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{4cm}p{8.5cm}}
+\toprule
+\textbf{Entrada} & \textbf{Regra de validação} \\
+\midrule
+Opção do menu & Aceita apenas \texttt{"0"} a \texttt{"4"}. \\
+Nível & Aceita apenas \texttt{"1"}, \texttt{"2"} ou \texttt{"3"}. \\
+Nome & Mínimo de duas letras e somente caracteres alfabéticos. \\
+Letra & Exatamente um caractere alfabético e ainda não tentado. \\
+Palavra nova & Mínimo de três letras, somente letras e sem duplicidade. \\
+Remoção de palavra & Só remove palavra existente e mantém ao menos uma na lista. \\
+\bottomrule
+\end{tabular}
+\caption{Validações implementadas.}
+\end{table}
+
+\section{Resultados e discussão}
+
+\subsection{Testes realizados}
+Os testes consistem em executar o programa e conferir o comportamento esperado em cada situação. A tabela abaixo apresenta os casos de teste.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{4.3cm}p{5.2cm}p{3.2cm}}
+\toprule
+\textbf{Caso de teste} & \textbf{Resultado esperado} & \textbf{Resultado obtido} \\
+\midrule
+Opção do menu \texttt{7} ou \texttt{abc} & Mensagem de erro e nova leitura. & \textit{preencher} \\
+Nome com um caractere ou número & Mensagem de erro e nova leitura. & \textit{preencher} \\
+Nível \texttt{5} & Mensagem de erro e nova leitura. & \textit{preencher} \\
+Letra \texttt{ab}, \texttt{5} ou repetida & Mensagem e nenhuma contagem de erro. & \textit{preencher} \\
+Vitória no nível fácil, sem erros & 100 pontos somados ao ranking. & \textit{preencher} \\
+Vitória no nível difícil, sem erros & 300 pontos somados ao ranking. & \textit{preencher} \\
+Derrota após seis erros & Palavra revelada e jogador com zero pontos somados. & \textit{preencher} \\
+Mesmo nome com maiúsculas diferentes & Pontos somados na mesma linha do ranking. & \textit{preencher} \\
+Ranking após várias partidas & Ordem decrescente de pontos. & \textit{preencher} \\
+Adicionar palavra repetida ou com número & Mensagem de erro. & \textit{preencher} \\
+Remover palavra inexistente & Mensagem de erro. & \textit{preencher} \\
+Nível sem palavras & Aviso e retorno ao menu. & \textit{preencher} \\
+\bottomrule
+\end{tabular}
+\caption{Casos de teste.}
+\end{table}
+
+\noindent Registre na última coluna o que ocorreu na sua execução.
+
+\subsection{Dificuldades encontradas e soluções}
+
+\begin{itemize}
+  \item \textbf{Menu que não repetia.} O primeiro \texttt{menu} tinha um \texttt{return} dentro do \texttt{while}, o que encerrava a função na primeira volta, e a variável local tinha o mesmo nome da função. A solução foi separar o menu (que só imprime) da leitura da opção (\texttt{ler\_opcao}) e usar nomes diferentes.
+  \item \textbf{Chamada sem parênteses.} Escrever \texttt{print(menu)} mostra a função em vez de executá-la. A correção foi chamar \texttt{menu()}.
+  \item \textbf{Entradas inválidas.} Opções fora do intervalo, nomes inválidos e letras repetidas exigiram validação com repetição de leitura (\texttt{while True} com \texttt{return}).
+  \item \textbf{Letras acentuadas.} Uma palavra como \textit{ladrão} exigiria que o jogador digitasse a letra com acento. Para simplificar, o banco de palavras usa palavras sem acento.
+  \item \textbf{Ordenação do ranking.} Foi necessário usar dois laços e uma variável auxiliar para trocar as linhas da matriz sem perder dados.
+  \item \textbf{Erro de digitação na divisão em módulos.} Um caractere sobrando em \texttt{len(palavra)} causaria erro de sintaxe e foi corrigido.
+\end{itemize}
+
+\subsection{Limitações}
+\begin{itemize}
+  \item O ranking e o banco de palavras ficam apenas na memória. Ao encerrar o programa, os dados voltam aos valores iniciais.
+  \item Palavras acentuadas não são suportadas.
+  \item Os nomes identificam os jogadores, sem autenticação.
+  \item O desenho da forca possui seis estágios, e o limite de erros é o mesmo em todos os níveis.
+\end{itemize}
+
+\section{Conclusão}
+
+O desenvolvimento do Jogo da Forca com Ranking permitiu aplicar, em um programa completo, os conteúdos de listas, matrizes, strings, funções, procedimentos e modularização. O programa atende aos requisitos do trabalho: utiliza listas com inserção, remoção, busca e ordenação; uma matriz percorrida com laço duplo; diversas operações com strings; 16 funções e procedimentos; três módulos além do \texttt{main.py}; menu interativo; e validação das entradas.
+
+A divisão em módulos e em funções pequenas facilitou os testes e a correção de erros. Como melhorias futuras, destacam-se a gravação do ranking em arquivo, para mantê-lo entre execuções, o tratamento de palavras acentuadas e a variação do número de tentativas por nível.
+
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+\noindent PYTHON SOFTWARE FOUNDATION. \textbf{The Python Tutorial}. Disponível em: \url{https://docs.python.org/3/tutorial/}. Acesso em: \textit{preencher data de acesso}.
+
+\vspace{0.3cm}
+\noindent PYTHON SOFTWARE FOUNDATION. \textbf{random --- Generate pseudo-random numbers}. Disponível em: \url{https://docs.python.org/3/library/random.html}. Acesso em: \textit{preencher data de acesso}.
+
+\vspace{0.3cm}
+\noindent PYTHON SOFTWARE FOUNDATION. \textbf{Built-in Types: String Methods}. Disponível em: \url{https://docs.python.org/3/library/stdtypes.html\#string-methods}. Acesso em: \textit{preencher data de acesso}.
+
+\vspace{0.3cm}
+\noindent MÁRCIO, Prof. \textbf{Trabalho Individual Avaliativo: Código no GitHub + Relatório Técnico Completo em \LaTeX}. Disciplina de Algoritmos e Programação. Material da disciplina, 5 p.
+
+\clearpage
+\appendix
+\section{Código-fonte completo}
+O código-fonte do projeto deve ser entregue junto com este relatório, em arquivos
+separados: \texttt{main.py}, \texttt{palavras.py}, \texttt{jogo.py} e
+\texttt{ranking.py}. Esses arquivos não são inseridos automaticamente neste PDF,
+pois precisam estar disponíveis no projeto do Overleaf para que o comando
+\texttt{\textbackslash lstinputlisting} consiga localizá-los.
+
+\end{document}
